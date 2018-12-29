@@ -170,7 +170,83 @@ rocket.update();
 `render()` の呼び出しは前の節で実装したのでこのままでOKです。
 
 === MeteorとRocketの当たり判定
+MeteorとRocketの当たり判定を実装しましょう。先程MeteorとRocketのクラスを作成したときは、当たり判定を設定するColliderをつけていませんでした。そこで次のようにconstructorを編集して、当たり判定をつけます。
+
+[source,javascript]
+----
+class Rocket extends Character {
+    constructor(x, y) {
+        super(x, y,
+            new ImageRenderer(rocket_img, new Rect(0, 0)),
+            new RectCollider(new Rect(0, 0, 16, 16))    // ココ！
+            );
+        
+        // Rocketの速度
+        this._vel_x = 0;
+        this._vel_y = 0;
+    }
+....
+
+class Meteor extends Character {
+    constructor(x, y) {
+        super(x, y,
+            new ImageRenderer(meteor_img, new Rect(0, 0)),
+            new CircleCollider(new Rect(0, 0, meteor_img.width))    // ココ！
+            );
+    }
+}
+----
+
+上で、RocketにはRocketの座標を中心に、16x16ピクセルの正方形を当たり判定として設定し、Meteorには直径が画像と同じサイズの円うぃ当たり判定として設定しています。（引数についてはドキュメントを参照してください）ここまでできたら、 `update()` に当たり判定の処理を記述します。
+
+[source,javascript]
+----
+function update() {
+    rocket.update();
+
+    // ココから
+    if(rocket.isHitBy(meteor)) {
+        StopGame();
+    }
+    // ココまで
+}
+----
+
+このようにすると、ロケットが隕石にめり込んだ時にゲームが停止して、デバッグ出力に「ゲーム終了」と表示されるはずです（再度始めたい場合は、ブラウザの更新ボタンを押して再読込してください）。
 
 === Meteorを動かす
+隕石が動いていないのでは、ゲームとして面白くありません。Meteorを実体化させる時に指定した速度で左に進むんで行くように改造してみましょう。移動の実装方法はRocketでやったときと極めて似ています（入力にかかわらず座標を変更するだけ）。以下にソースコードの変更点を示します。
+
+[source,javascript]
+----
+// class Meteor
+class Meteor extends Character {
+    constructor(x, y, vel) {    // ココ！
+        super(x, y,
+            new ImageRenderer(meteor_img, new Rect(0, 0)),
+            new CircleCollider(new Rect(0, 0, meteor_img.width))
+            );
+
+        this._vel = vel;    // ココ！
+    }
+}
+....
+
+// update()
+rocket = new Rocket(100, 100);
+meteor = new Meteor(200, 200, 72);    // ココ！
+....
+
+// render()
+function render() {
+    // Rocketの位置を更新する
+    rocket.setPosition(rocket._pos_x + rocket._vel_x * GetDeltaTime(), 
+    rocket._pos_y + rocket._vel_y * GetDeltaTime());
+    rocket.render();
+
+    meteor.setPosition(meteor._pos_x - meteor._vel * GetDeltaTime(), meteor._pos_y);    // ココ！
+    meteor.render();
+}
+----
 
 === Meteorをスポーンする
