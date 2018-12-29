@@ -90,6 +90,84 @@ meteor.render();
 ----
 
 === Rocketを方向キーで動かす
+次はRocketを動かしてみます。rapidv4では、キーボードとマウスを入力源として使うことができます。今回はキーボードの矢印キーを使ってみます。
+
+キーボードから入力を受けるには `AddKey()` で監視するキーを登録する必要があります。 `AddKey()` にはJavaScriptでのキーコードと、そのキーを識別するための任意の名前（"Zkey"など）を渡す必要があります。キーコードは https://keycode.info/ で調べることができます。
+
+`start()` の中で次のように記述します。
+
+[source,javascript]
+----
+AddKey(38, "Up");
+AddKey(40, "Down");
+AddKey(37, "Left");
+AddKey(39, "Right");
+----
+
+それでは、キー入力に従ってRocketに速度を与えましょう。以下のようにRocketを編集します。
+
+[source,javascript]
+----
+class Rocket extends Character {
+    constructor(x, y) {
+        super(x, y,
+            new ImageRenderer(rocket_img, new Rect(0, 0))
+            );
+        
+        // Rocketの速度
+        this._vel_x = 0;    // ココ！
+        this._vel_y = 0;    // ココ！
+    }
+
+    // ココから
+    update() {
+        // キー入力から速度を決定する
+        if(GetKey("Left")) {
+            this._vel_x = -48;
+        } else if(GetKey("Right")) {
+            this._vel_x = 48;
+        } else {
+            this._vel_x = 0;
+        }
+        // Y軸は画面下方向が正なので注意
+        if(GetKey("Up")) {
+            this._vel_y = -48;
+        } else if(GetKey("Down")) {
+            this._vel_y = 48;
+        } else {
+            this._vel_y = 0;
+        }
+    }
+    // ココまで
+}
+----
+
+まず、constructor（Characterの初期化処理を行うところ）で速度の値を新たに定義しています。そのあと、（実は）もともとついているCharacterの `update()`　を書き換えて、入力の処理を追加で行っています。言い忘れてしまいましたが、キーの入力状態は `GetKey()` で取得できます。
+
+また、 `game.js` の `render()` にも手を加えます。
+
+[source, javascript]
+----
+function render() {
+    // Rocketの位置を更新する
+    rocket.setPosition(rocket._pos_x + rocket._vel_x * GetDeltaTime(), 
+    rocket._pos_y + rocket._vel_y * GetDeltaTime());
+    rocket.render();
+    
+    meteor.render();
+}
+----
+
+`GetDeltaTime()` は直前のフレームの処理時間を秒単位で表していて、これを使うことでこのフレームでどれだけ座標を変えればよいかを計算することができます。
+
+最後に、Rocketの `update()` と `render()` を実際に呼びます。 `game.js` の `update()` の中に
+
+[source,javascript]
+----
+rocket.update();
+----
+
+`render()` の呼び出しは前の節で実装したのでこのままでOKです。
 
 === MeteorとRocketの当たり判定
 
