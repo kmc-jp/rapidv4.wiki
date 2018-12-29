@@ -1,0 +1,98 @@
+ここではemptyから実際にゲームを作るまでの流れを説明していきます。
+
+== 使用素材のダウンロード
+TBA
+
+まず最初にrapidv4の簡単な説明をします。
+
+== 実行画面の説明
+=== キャンバス
+ここにゲームの描画が行われます。（と言っても、実行するまでは真っ白なので見えませんが...） `init()` 関数内の処理が終わると生成されます。
+
+=== 「スタート」・「ストップ」ボタン
+ここを押すことで、ゲームの実行を1時停止したり再開したりできます。これで実行を一旦止めて、ブラウザのデバッグ機能から処理を確認するといったことができます。
+
+=== デバッグ出力
+`DebugLog()` で指定した文字列やrapidv4の処理メッセージなどがここに表示されます。
+
+== `game.js`
+ここにゲームの処理を書いていきます。変数定義などはファイルの先頭で行い、処理の記述は以下の4つの関数の中でします。
+=== `init()`
+rapidv4初期化中に1度だけ実行される関数です。ここでファイルの読み込みや画面サイズの設定を行います。
+
+=== `start()`
+rapidv4初期化後に1度だけ実行される関数です。ここで文字サイズの指定やゲームの初期化処理を行います。
+
+=== `update()`
+毎フレーム実行される関数です。入力系関数を使うことができますが、 `GetDeltaTime()` は使えません。主にゲームの内部処理を記述します。また、この関数は `render()` の前に実行され、一時停止されたときはこの関数が終了したところで停止します。
+
+=== `render()`
+毎フレーム実行される関数です。入力系関数を使うことができません。主に描画処理と、時間の経過に伴う値の変更（ `GetDeltaTime()` を用いるもの）を記述します。
+
+== ゲーム実装の例
+ここでは、実際にゲームを実装する例を紹介します。実装するゲームの内容は、ロケット（自機）を動かして飛び交う隕石を避けるゲーム、です。
+
+=== ファイル読み込み
+ファイルの読み込み処理はp5.jsのAPIを用いて `init()` 関数内で行います。例えば `assets` フォルダ内にある `rocket.png` と `meteor.png` を読み込みたい場合はそれぞれのためにグローバル変数 `var rocket_img` 、 `var meteor_img` を定義して、 `init()` に次のように追記します。（ `moji_character` などに関する記述は仮に記述してある処理なので取り除いて構いません）
+
+[source,javascript]
+----
+// ここでloadImage/SoundやAddKeyなどを行う
+rocket_img = loadImage("assets/rocket.png");
+meteor_img = loadImage("assets/meteor.png");
+----
+
+=== Characterの作成
+Characterは、ゲーム内のモノを表すのに便利なclassです。これに位置とRenderer、Colliderを登録して、位置の保持、描画、当たり判定を行うことができます（Renderer、Collider単体でも使えますが、ここでは説明しません）。
+
+また、Characterの派生クラスを作成して、Characterにゲーム内での状態を割り当てることもできます。
+
+ここでは、ロケットにあたるCharacter `Rocket` と隕石にあたるCharacter `Meteor` を作成します。
+
+[source,javascript]
+----
+// このあたりに（必要ならば）classおよびコンストラクタの定義を書きます。
+
+// Tips: クラスのメンバあるいはローカル変数はアンダースコアで始まってもたいてい問題ない
+class Rocket extends Character {
+    constructor(x, y) {
+        super(x, y,
+            new ImageRenderer(rocket_img, new Rect(0, 0))
+            );
+    }
+}
+
+class Meteor extends Character {
+    constructor(x, y) {
+        super(x, y,
+            new ImageRenderer(meteor_img, new Rect(0, 0))
+            );
+    }
+}
+----
+
+`super()` を使うことでCharacterの位置とRendererを登録しています（Character共通の設定にアクセスしているようなものと考えてもらえればOK）。
+
+これでそれぞれのCharacterが作成できましたが、これらを用いるためには、実際にRocketやMeteorの実体を作ってあげる必要があります。というのも、先程書いたCharacterクラスは実際にゲームの中で動くモノたちの青写真に過ぎないからです（たくさんMeteorが欲しいときだってある）。Characterの実体の作成はそんなに大変ではありません。グローバル変数 `var rocket` と `var meteor` を宣言して、`start()` 以下のように書くことでそれぞれの変数に実体を与えることができます。
+
+[source,javascript]
+----
+rocket = new Rocket(100, 100);
+meteor = new Meteor(200, 200);
+----
+
+こうすることでCharacterが実際に描画できるようになります。では、 `render()` でrocketとmeteorを描画してみます。
+
+[source,javascript]
+----
+rocket.render();
+meteor.render();
+----
+
+=== Rocketを方向キーで動かす
+
+=== MeteorとRocketの当たり判定
+
+=== Meteorを動かす
+
+=== Meteorをスポーンする
